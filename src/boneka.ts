@@ -106,7 +106,7 @@ void main() {
   vV = normalize(cameraPosition - p.xyz);
   vX = vec4(bahan, war.a, sendi.w / 255., 0.);
 #ifdef BULU
-  float serong = smoothstep(.80, .42, dot(n, vV)), t = bahan < .5 ? .040 : .020;
+  float serong = 1. - smoothstep(.42, .80, dot(n, vV)), t = bahan < .5 ? .040 : .020;
   p.xyz += (n * lapis + vec3(0., -.35, 0.) * lapis * lapis) * t * serong - n * (1. - serong) * .004;
   vX.w = lapis;
 #endif
@@ -120,7 +120,7 @@ uniform sampler2D flanel; uniform float redup;
 ${CAHAYA}
 float kawung(vec2 u) { // motif batik kawung: empat kelopak bertemu di titik silang
   vec2 a = fract(u) - .5, s = abs(a); float d = length(vec2(s.x - s.y, (s.x + s.y - .5) * 1.0) * vec2(1.9, 1.));
-  float kel = smoothstep(.47, .43, d), isi = smoothstep(.085, .06, length(vec2(s.x - s.y, s.x + s.y - .5) * vec2(2.4, .62))), titik = smoothstep(.075, .05, length(a));
+  float kel = 1. - smoothstep(.43, .47, d), isi = 1. - smoothstep(.06, .085, length(vec2(s.x - s.y, s.x + s.y - .5) * vec2(2.4, .62))), titik = 1. - smoothstep(.05, .075, length(a));
   return clamp(kel - isi * .75 + titik, 0., 1.);
 }
 void main() {
