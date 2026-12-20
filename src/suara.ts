@@ -89,7 +89,7 @@ export class Suara {
       case 'pop': N('sine', 300, 900, 0, 0.1, 0.4); B(0, 0.03, 1800, 0.3); break;
       case 'colek': N('sine', 700, 300, 0, 0.09, 0.3); break;
       case 'benar': N('sine', hz(19), hz(19), 0, 0.22, 0.17); N('sine', hz(24), hz(24), 0.08, 0.35, 0.17); break;
-      case 'klik': B(0, 0.025, 2400, 0.5, 1400); break;
+      case 'klik': B(0, 0.035, 1900, 1.5, 900); break;
       case 'kertas': B(0, 0.13, 3600, 0.36, 1900, 'bandpass', 0.7); B(0.08, 0.1, 4800, 0.24, 2600); break;
       case 'tik': for (let i = 0; i < 4; i++) B(i * 0.22, 0.025, i % 2 ? 2100 : 2700, 0.6, 1500, 'bandpass', 3); break;
       case 'tring': for (const [f, v] of [[2093, 0.2], [4186, 0.09], [6270, 0.04]] as const) N('sine', f, f, 0, 1.1, v, 0.002); B(0, 0.01, 5000, 0.3); break;

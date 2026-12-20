@@ -13,8 +13,8 @@ export type Wajah = 'suci' | 'bagas' | 'rara' | 'dito' | 'vina' | 'nanda' | 'zai
 /** Tinggi duduk tiap boneka, supaya puncak kepala semuanya di bawah papan. */
 const DUDUK: Record<Wajah, number> = { suci: -0.3, bagas: -0.3, rara: -0.27, dito: -0.46, vina: -0.36, nanda: -0.32, zainul: -0.46 };
 
-const VERT = `in vec3 position; in vec2 uv; uniform vec2 setengah; out vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy * setengah, 0., 1.); }`;
-const FRAG = `precision mediump float; in vec2 vU; uniform sampler2D gambar; uniform vec3 nuansa; out vec4 k; void main() { vec4 c = texture(gambar, vU); k = vec4(c.rgb * nuansa, c.a); }`;
+const VERT = `precision highp float; in vec3 position; in vec2 uv; uniform vec2 setengah; out vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy * setengah, 0., 1.); }`;
+const FRAG = `precision mediump float; in highp vec2 vU; uniform sampler2D gambar; uniform vec3 nuansa; out vec4 k; void main() { vec4 c = texture(gambar, vU); k = vec4(c.rgb * nuansa, c.a); }`;
 const VERT_KAYU = `in vec3 position, normal; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; out vec3 vN, vP; void main() { vN = normalize(mat3(modelMatrix) * normal); vP = position; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`;
 const FRAG_KAYU = `precision highp float; in vec3 vN, vP; out vec4 k; ${CAHAYA}
 void main() { vec3 N = normalize(vN); float s = .86 + .14 * sin(vP.y * 34. + sin(vP.x * 90.) * 2.); vec3 a = vec3(.62, .43, .24) * s;

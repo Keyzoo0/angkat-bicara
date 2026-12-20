@@ -1,7 +1,7 @@
 // Merender semua suara tanpa speaker lalu mengukur kerasnya: harus terdengar, tidak pecah, dan musik lebih pelan dari efek.
 // Pakai: node tools/suara.mjs   (server dev harus jalan)
 // Author : Zainul - Engineer PT. Elmecon Multikencana
-import { buka } from './browser.mjs';
+import { buka, tutup } from './browser.mjs';
 const b = await buka(['--mute-audio']), p = await b.newPage(); p.on('pageerror', (e) => console.log('GALAT', String(e)));
 await p.goto('http://localhost:8092/manifest.webmanifest');
 const r = await p.evaluate(async () => {
@@ -17,4 +17,4 @@ const r = await p.evaluate(async () => {
 });
 let buruk = 0; const musik = Math.max(...Object.entries(r).filter(([k]) => k.startsWith('musik')).map(([, v]) => v.rms));
 for (const [k, v] of Object.entries(r)) { const m = []; if (v.rusak) m.push('NaN'); if (v.puncak > 0.99) m.push('pecah'); if (v.puncak < 0.05) m.push('terlalu pelan'); if (k.startsWith('ocehan') && v.rms < musik * 0.9) m.push('kalah dari musik'); if (m.length) buruk++; console.log(k.padEnd(15), `puncak ${v.puncak}`.padEnd(15), `rms ${v.rms}`.padEnd(11), `${v.lama} dtk`, m.join(', ')); }
-console.log(`rms musik paling keras ${musik}; bermasalah: ${buruk}`); await b.close(); process.exit(buruk ? 1 : 0);
+console.log(`rms musik paling keras ${musik}; bermasalah: ${buruk}`); await tutup(b); process.exit(buruk ? 1 : 0);

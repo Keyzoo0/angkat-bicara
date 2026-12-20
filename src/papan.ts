@@ -26,9 +26,10 @@ export class ParaPapan {
   }
   pasang(t: Tanda, a: Aktor): Papan {
     const gaya = t.jenis === 'serang' ? 'serang' : t.jenis === 'data' ? 'data' : `k${(t.id % 3) + 1}`, el = buat(`papan ${gaya}`, this.wadah), kar = buat('karton', el), tulis = buat('tulis', kar), tampil = document.createElement('span'), sisa = document.createElement('span');
-    sisa.className = 'belum'; sisa.textContent = t.teks; tulis.append(tampil, sisa); const n = t.teks.length; tulis.style.fontSize = `${n <= 18 ? 1.85 : n <= 27 ? 1.62 : n <= 40 ? 1.42 : 1.3}rem`;
+    sisa.className = 'belum'; sisa.textContent = t.teks; tulis.append(tampil, sisa); const n = t.teks.length, huruf = [1.85, 1.62, 1.42, 1.3, 1.18];
     const cap = buat('cap', kar); buat('gagang', el); el.dataset.id = String(t.id);
     const p: Papan = { id: t.id, t, a, el, tampil, sisa, cap, x: 0, y: 0, vx: 0, vy: 0, seret: false, mati: false, huruf: -1, w: 0, fasa: Math.random() * 9, sudut: 0, getar: 0, h: 0, geser: 0 };
+    for (let i = n <= 18 ? 0 : n <= 27 ? 1 : n <= 40 ? 2 : 3; i < huruf.length; i++) { tulis.style.fontSize = `${huruf[i]}rem`; if (kar.offsetHeight <= 72 * this.u) break; } // paling tinggi tiga baris, supaya wajahnya tidak tertutup
     this.daftar.push(p); p.h = kar.offsetHeight; p.w = kar.offsetWidth; this.taruh(p, 0); return p;
   }
   ukur(): void { for (const p of this.daftar) { const k = p.el.firstElementChild as HTMLElement; p.h = k.offsetHeight; p.w = k.offsetWidth; } }

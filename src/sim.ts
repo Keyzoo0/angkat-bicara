@@ -257,7 +257,7 @@ export class Sim {
   }
   sentuhCatatan(id: number): void {
     const c = this.catatan.find((x) => x.id === id); if (!c || c.coret || this.fase !== 'diskusi') return;
-    if (c.basi) { c.coret = true; this.kirim({ t: 'coret', id }); this.panaskan(-0.5); } else this.kirim({ t: 'catatan-aman', id });
+    if (c.basi) { for (const x of this.catatan) if (x.teks === c.teks) x.coret = true; this.kirim({ t: 'coret', id }); this.panaskan(-0.5); } else this.kirim({ t: 'catatan-aman', id });
   }
   sentuhBel(): boolean { if (this.fase !== 'diskusi' || !this.belSiap) return false; this.tutup(false); return true; }
 

@@ -52,8 +52,15 @@ export class Meja {
   bukaSel(s: string): void { const e = this.sel(s); if (!e || !this.k) return; const c = this.k.kriteria.find((x) => s.startsWith(x.id))!; e.classList.remove('kosong'); e.classList.add('terisi'); e.textContent = c.sel(c.nilai[Number(s.slice(c.id.length))]); }
   tukarSel(k: Kasus, c: string, a: number, b: number): void { this.k = k; const q = k.kriteria.find((x) => x.id === c)!; for (const i of [a, b]) { const e = this.sel(kunciSel(c, i)); if (!e) continue; const lama = e.textContent ?? ''; e.innerHTML = ''; buat('lama', e, lama); buat('ganti', e, q.sel(q.nilai[i])); e.classList.add('ralat'); } }
   setTarget(n: number, target: number): void { this.hitung.textContent = n >= target ? `${kecil(n)} catatan` : `${kecil(n)} / ${target}`; this.hitung.classList.toggle('cukup', n >= target); }
-  tulis(c: Catatan): void { const b = buat(`baris o-${c.siapa}`, this.daftar, c.teks); b.dataset.id = String(c.id); this.baris.set(c.id, b); const muat = this.daftar.clientWidth / Math.max(1, b.scrollWidth); if (muat < 0.84) b.classList.add('dua'); else if (muat < 1) b.style.fontSize = `${(1.15 * muat).toFixed(3)}rem`; this.gulung(); }
-  basi(daftar: readonly Catatan[]): void { for (const c of daftar) if (c.basi) { const b = this.baris.get(c.id)!; b.classList.add('basi'); this.daftar.append(b); } this.gulung(); }
+  /** Dua orang menyebut hal yang sama: cukup satu baris dengan tanda "2x". */
+  tulis(c: Catatan): void {
+    const lama = [...this.baris.values()].find((e) => e.dataset.teks === c.teks), b = lama ?? buat(`baris o-${c.siapa}`, this.daftar, c.teks);
+    if (lama) { const n = Number(lama.dataset.kali ?? 1) + 1; lama.dataset.kali = String(n); lama.querySelector('b')?.remove(); const k = document.createElement('b'); k.textContent = ` ${n}x`; lama.append(k); } else { b.dataset.id = String(c.id); b.dataset.teks = c.teks; }
+    this.baris.set(c.id, b); b.classList.remove('dua'); b.style.fontSize = ''; const muat = this.daftar.clientWidth / Math.max(1, b.scrollWidth); if (muat < 0.84) b.classList.add('dua'); else if (muat < 1) b.style.fontSize = `${(1.15 * muat).toFixed(3)}rem`;
+    b.classList.toggle('basi', c.basi && !c.coret); if (lama) this.daftar.scrollTo({ top: lama.offsetTop - this.daftar.clientHeight / 2, behavior: 'smooth' }); else this.gulung();
+  }
+  /** Catatan yang papannya masih terbang belum punya baris; ia ditandai saat mendarat di tulis(). */
+  basi(daftar: readonly Catatan[]): void { for (const c of daftar) { const b = this.baris.get(c.id); if (c.basi && b) { b.classList.add('basi'); this.daftar.append(b); } } this.gulung(); }
   coret(id: number): void { this.baris.get(id)?.classList.add('coret'); }
   goyangBaris(id: number): void { this.baris.get(id)?.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], 220); }
   private gulung(): void { const lebih = this.daftar.scrollHeight - this.daftar.clientHeight; this.daftar.scrollTo({ top: Math.max(0, lebih), behavior: 'smooth' }); }

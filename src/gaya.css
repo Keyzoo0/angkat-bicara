@@ -43,7 +43,7 @@ button:focus-visible { outline: .25rem dashed #fff; outline-offset: .2rem; }
 .buku .daftar { position: absolute; left: 4.75rem; right: 1.5rem; top: 2.5rem; height: 9.4rem; overflow: hidden auto; scrollbar-width: none; touch-action: pan-y; }
 .baris { height: 1.566rem; line-height: 1.7rem; font-size: 1.16rem; font-weight: 500; color: #203f7c; white-space: nowrap; animation: tulis .5s steps(14) both; }
 @keyframes tulis { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.baris.dua { height: 3.132rem; line-height: 1.566rem; white-space: normal; text-wrap: balance; }
+.baris b { font-size: .86em; color: var(--merah); } .baris.dua { height: 3.132rem; line-height: 1.566rem; white-space: normal; text-wrap: balance; }
 .baris.basi { color: var(--merah); cursor: pointer; animation: basi .5s ease-in-out infinite alternate; } @keyframes basi { to { transform: translateX(.35rem) rotate(.6deg); } }
 .baris.coret { color: #8d8a86; animation: none; text-decoration: line-through .16rem var(--merah); pointer-events: none; }
 .lembar { left: 50%; bottom: -1.95rem; width: 36.4rem; height: 15.2rem; margin-left: -17.6rem; background: url(/benda/lembar.webp) center / 100% 100%; font-family: Cetak, 'Times New Roman', serif; font-weight: 400; color: #23211f; transform: rotate(.5deg); transform-origin: 50% 100%; }

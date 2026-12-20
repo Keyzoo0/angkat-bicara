@@ -10,6 +10,8 @@ export async function buka(args = []) {
   for (const executablePath of CALON) { try { return await puppeteer.launch({ executablePath, headless: true, args }); } catch (e) { err = e; } }
   throw err;
 }
+/** Menutup browser tanpa menunggu lama; sisanya dibereskan puppeteer saat proses selesai. */
+export const tutup = (b) => Promise.race([b.close().catch(() => {}), new Promise((y) => setTimeout(y, 3000))]);
 const JENIS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 /** Alamat yang diuji: server dev, alamat web, atau folder hasil build (ALAMAT=dist) yang dilayani sendiri selama pengujian. */
 export async function alamat() {

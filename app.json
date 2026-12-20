@@ -4,7 +4,17 @@
     "slug": "angkat-bicara",
     "owner": "keyzo",
     "version": "1.0.0",
-    "platforms": ["web"],
-    "web": { "output": "single", "bundler": "metro" }
+    "platforms": [
+      "web"
+    ],
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "53e32770-133e-4048-89f4-eadcc7f1225f"
+      }
+    }
   }
 }

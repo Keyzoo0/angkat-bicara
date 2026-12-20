@@ -75,13 +75,13 @@ export function ulasan(s: Sim, h: Hasil): { puji: string; saran: string } {
   saran.push('Ucapkan kalimat ini keras-keras, tiga kali.');
   return { puji: puji[0], saran: saran[0] };
 }
-export function hasil(s: Sim, h: Hasil, kalimat: string, lanjut: boolean): string {
+export function hasil(s: Sim, h: Hasil, kalimat: string, berikut: 'lanjut' | 'harian' | 'ulang'): string {
   const k = s.kasus, b = kriteria(k, k.batas.id), u = kriteria(k, k.utama), i = h.terbaik, baik = u.bagus === 'rendah' ? u.paling.rendah : u.paling.tinggi, bubar = s.fase === 'bubar', { puji, saran } = ulasan(s, h);
   const alasan = `${k.opsi[i]}: ${b.ringkas.replace('#', b.sel(b.nilai[i]))}, dan ${baik} di antara yang lolos syarat.`, baris = (ok: boolean, nama: string, teks: string) => `<li class="${ok ? 'ok' : ''}">${bintang(+ok, 1)}<span><b>${nama}</b>${teks}</span></li>`;
   return `<section class="klip hasil"><header><h2>${bubar ? 'Rapat bubar' : 'Lembar penilaian'}</h2><small>${s.level.judul}</small></header>
 <ul>${baris(h.tepat, 'Keputusan tepat', bubar ? 'Belum sempat memutuskan. Ruangan keburu 40°.' : h.tepat ? alasan : `Seharusnya ${alasan}`)}${baris(h.merata, 'Semua didengar', bubar ? 'Semua pulang sebelum selesai.' : h.merata ? 'Tiap teman ada di catatanmu.' : `${daftar(h.diam.map((d) => NAMA[d]))} belum tercatat.`)}${baris(h.adem, 'Kepala dingin', `Suhu akhir ${Math.round(h.suhu)}°. Batasnya 28°.`)}</ul>
 <div class="nilai"><p><b>Bagus:</b> ${bubar ? 'Kamu sudah berani maju. Itu langkah tersulit.' : puji}</p><p><b>Coba lagi:</b> ${saran}</p></div><blockquote>${kalimat}</blockquote><div class="cap-besar ${h.tepat ? 'lulus' : 'ulang'}">${h.tepat ? 'LULUS' : 'ULANG'}</div></section>
-${tombol('jadwal', 'Jadwal', 'sudut-ki k2')}${tombol('ulang', 'Ulangi', `sudut-ki naik k3`)}${lanjut ? tombol('lanjut', 'Rapat berikutnya', 'sudut-ka besar') : tombol('ulang', 'Coba lagi', 'sudut-ka besar')}`;
+${tombol('jadwal', 'Jadwal', 'sudut-ki k2')}${tombol('ulang', 'Ulangi', `sudut-ki naik k3`)}${tombol(berikut, { lanjut: 'Rapat berikutnya', harian: 'Latihan harian', ulang: 'Coba lagi' }[berikut], 'sudut-ka besar')}`;
 }
 export function buku(i: number): string {
   const b = BUKU[i], isi = (t: string) => t.replace('{n}', 'Bagas').replace('{k}', 'Sewa Bekasi Rp15 juta.');

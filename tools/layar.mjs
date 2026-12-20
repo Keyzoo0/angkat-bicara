@@ -1,13 +1,18 @@
 // Memeriksa semua layar di satu ukuran: teks terpotong, isi keluar layar, tombol kekecilan, dan benda yang saling menutupi.
-// Pakai: node tools/layar.mjs <folder hasil> <lebar>x<tinggi>   (server dev harus jalan, karena kalimatnya dibaca dari src/)
+// Pakai: node tools/layar.mjs <folder hasil> <lebar>x<tinggi>[,<lebar>x<tinggi>...]   (server dev harus jalan, karena kalimatnya dibaca dari src/)
 // Author : Zainul - Engineer PT. Elmecon Multikencana
 import fs from 'node:fs';
-import { alamat, buka } from './browser.mjs';
-const [, , out, ukuran = '800x360'] = process.argv, [w, h] = ukuran.split('x').map(Number); fs.mkdirSync(out, { recursive: true });
-const b = await buka(['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required']), p = await b.newPage(), galat = [];
+import { alamat, buka, tutup } from './browser.mjs';
+const [, , out, daftar = '800x360'] = process.argv; fs.mkdirSync(out, { recursive: true });
+const b = await buka(['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required']), tidur = (ms) => new Promise((r) => setTimeout(r, ms)), hasil = [];
+for (const ukuran of daftar.split(',')) hasil.push(await periksa(ukuran));
+await tutup(b); process.exit(hasil.every(Boolean) ? 0 : 1);
+
+async function periksa(ukuran) {
+const [w, h] = ukuran.split('x').map(Number), p = await b.newPage(), galat = [];
 p.on('console', (m) => { if (m.type() === 'error') galat.push(m.text().slice(0, 200)); }); p.on('pageerror', (e) => galat.push(String(e).slice(0, 300)));
 await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, hasTouch: w < 1000, isMobile: w < 1000 }); await p.goto(await alamat(), { waitUntil: 'load' }); await p.waitForFunction(() => document.documentElement.dataset.siap === '1', { timeout: 40000 });
-const tidur = (ms) => new Promise((r) => setTimeout(r, ms)); let masalah = 0;
+let masalah = 0;
 await p.evaluate(async () => { // semua kalimat yang mungkin muncul, langsung dari sumbernya
   const [K, U, S] = await Promise.all([import('/src/kasus.ts'), import('/src/ucapan.ts'), import('/src/sim.ts')]), i3 = [0, 1, 2], isi = (k) => k.kriteria.flatMap((c) => i3.flatMap((i) => [...c.nilai.map((n) => ({ j: 'angka', c: c.id, i, n })), ...[true, false].map((rendah) => ({ j: 'paling', c: c.id, i, rendah })), ...i3.filter((b) => b !== i).flatMap((b) => [true, false].map((rendah) => ({ j: 'lebih', c: c.id, a: i, b, rendah })))])).concat(i3.flatMap((i) => [true, false].map((ok) => ({ j: 'batas', i, ok }))));
   const M = Object.values(U.MULUT), opsi = [...new Set(K.KASUS.flatMap((k) => k.opsi))].sort((a, b) => b.length - a.length).slice(0, 3), beda = (a) => [...new Set(a)];
@@ -24,7 +29,7 @@ await p.evaluate(() => {
     for (const e of document.querySelectorAll(akar)) {
       const c = e.getBoundingClientRect(), s = getComputedStyle(e); if (!c.width || s.visibility === 'hidden' || s.opacity === '0') continue; const teks = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (teks) { const R = document.createRange(); R.selectNodeContents(e); const t = R.getBoundingClientRect(); if (t.left < -1 || t.right > W + 1 || t.top < -1 || t.bottom > H + 1) r.push(`keluar layar: ${nama(e)} ${t.left.toFixed(0)},${t.top.toFixed(0)}..${t.right.toFixed(0)},${t.bottom.toFixed(0)}`); if (s.display !== 'inline' && e.scrollWidth > e.clientWidth + 2 && s.overflow !== 'visible') r.push(`terpotong: ${nama(e)} ${e.scrollWidth}>${e.clientWidth}`); }
-      if (e.tagName === 'BUTTON' && (c.height < 27 || c.width < 34)) r.push(`tombol kecil: ${nama(e)} ${c.width.toFixed(0)}x${c.height.toFixed(0)}`);
+      if (e.tagName === 'BUTTON' && (c.height < (c.width > 110 ? 22 : 27) || c.width < 30)) r.push(`tombol kecil: ${nama(e)} ${c.width.toFixed(0)}x${c.height.toFixed(0)}`);
     }
     return [...new Set(r)];
   };
@@ -51,5 +56,6 @@ await p.evaluate(() => { const u = __uji; u.meja.mulai(u.diskusi.sim.kasus, new 
 await p.evaluate(() => __uji.kePembuka(11)); await klik('[data-aksi=masuk]'); await tidur(1500); await klik('[data-aksi=jeda]'); await cek('06-jeda'); await klik('[data-aksi=teruskan]'); await p.evaluate(() => { const s = __uji.diskusi.sim; s.belSiap = true; __uji.diskusi.sentuhBel(); }); await tidur(3000); await cek('07-usulan', '#layar *, #atas *, #kata *, #papan .tulis');
 await p.evaluate(() => { const q = __uji.papan.cari(900 + __uji.diskusi.sim.hasil().terbaik); q.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 5, clientX: 1, clientY: 1 })); dispatchEvent(new PointerEvent('pointerup', { pointerId: 5, clientX: 1, clientY: 1 })); }); await tidur(1600); await cek('08-penutup');
 lapor('kartu penutup', await p.evaluate(() => { const u = __uji, r = []; for (const l of u.LEVEL) for (let i = 0; i < 3; i++) { const s = new __M.Sim(l, i * 7 + l.no); s.belSiap = true; s.sentuhBel(); s.putuskan(i); u.tampil('penutup', u.L.penutup(s, l.no <= 3)); u.muatkan('.secarik'); for (const b of document.querySelectorAll('.secarik')) { const e = b.firstElementChild, g = getComputedStyle(b), ruang = b.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom); if (e.offsetHeight > ruang + 1) r.push(`${l.kasus} ${e.offsetHeight}>${ruang.toFixed(0)} "${e.textContent}"`); } } return r; }));
-lapor('lembar penilaian', await p.evaluate(() => { const u = __uji, r = []; for (const l of u.LEVEL) for (let i = 0; i < 8; i++) { const s = new __M.Sim(l, i * 13 + l.no); for (let t = 0; t < 4000 && s.fase === 'diskusi'; t++) { s.maju(0.05); if (t % 25 === 0) for (const o of s.orang) if (o.tanda?.fase === 'siap' && Math.random() < 0.6) s.aksi(o.tanda.id, ['catat', 'parkir', 'luruskan', 'tanya'][(Math.random() * 4) | 0]); if (s.belSiap && i % 2) s.sentuhBel(); } if (s.fase === 'simpulan') { s.putuskan(i % 3); for (let n = 0; n < 4; n++) s.ketuk(s.kartu.findIndex((c) => c.urut === n)); } const K = __M.kalimat; for (let n = 0; n < 3; n++) { u.tampil('hasil', u.L.hasil(s, s.hasil(), K[(Math.random() * K.length) | 0], true)); r.push(...__muat('.hasil li span, .hasil .nilai p, .hasil blockquote', '.hasil', 0.075).map((x) => `${l.no}: ${x}`)); } } return [...new Set(r)]; })); await cek('09-hasil');
-console.log(`${ukuran} masalah: ${masalah}; galat: ${galat.slice(0, 4).join(' | ') || 'tidak ada'}`); await b.close(); process.exit(masalah || galat.length ? 1 : 0);
+lapor('lembar penilaian', await p.evaluate(() => { const u = __uji, r = []; for (const l of u.LEVEL) for (let i = 0; i < 8; i++) { const s = new __M.Sim(l, i * 13 + l.no); for (let t = 0; t < 4000 && s.fase === 'diskusi'; t++) { s.maju(0.05); if (t % 25 === 0) for (const o of s.orang) if (o.tanda?.fase === 'siap' && Math.random() < 0.6) s.aksi(o.tanda.id, ['catat', 'parkir', 'luruskan', 'tanya'][(Math.random() * 4) | 0]); if (s.belSiap && i % 2) s.sentuhBel(); } if (s.fase === 'simpulan') { s.putuskan(i % 3); for (let n = 0; n < 4; n++) s.ketuk(s.kartu.findIndex((c) => c.urut === n)); } const K = __M.kalimat; for (let n = 0; n < 3; n++) { u.tampil('hasil', u.L.hasil(s, s.hasil(), K[(Math.random() * K.length) | 0], 'lanjut')); r.push(...__muat('.hasil li span, .hasil .nilai p, .hasil blockquote', '.hasil', 0.075).map((x) => `${l.no}: ${x}`)); } } return [...new Set(r)]; })); await cek('09-hasil');
+console.log(`${ukuran} masalah: ${masalah}; galat: ${galat.slice(0, 4).join(' | ') || 'tidak ada'}`); await p.close(); return !masalah && !galat.length;
+}

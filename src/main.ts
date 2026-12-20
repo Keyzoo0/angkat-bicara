@@ -30,12 +30,13 @@ const buka = () => { let n = 1; while (n < LEVEL.length && (data.nilai[n] ?? 0) 
 const hari = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }, angkaHari = () => [...hari()].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 function ukur(): void {
-  const w = innerWidth, h = innerHeight; u = Math.min(w / 800, h / 360); document.documentElement.style.fontSize = `${(u * 10).toFixed(3)}px`; papan.u = u; pg.ukur(); benda.taruh(); papan.ukur();
+  const w = innerWidth, h = innerHeight; u = Math.min(w / 800, h / 360); document.documentElement.style.fontSize = `${(u * 10).toFixed(3)}px`; papan.u = u; pg.ukur(); benda.taruh(); papan.ukur(); if (tunjuk) setTimeout(letakTunjuk, 80);
+  if (h > w) jeda(); // HP diputar tegak: waktu diskusi ikut berhenti
 }
 addEventListener('resize', ukur); addEventListener('orientationchange', () => setTimeout(ukur, 250));
 
 // ---------- pergantian layar ----------
-function tampil(n: string, isi: string): void { nama = n; layar.innerHTML = isi; gim.dataset.layar = n; }
+function tampil(n: string, isi: string): void { nama = n; berhenti = false; layar.innerHTML = isi; gim.dataset.layar = n; }
 /** Tirai dari karton bergelombang menutup panggung selagi ruangan berganti. */
 async function tirai(kerja: () => Promise<void> | void): Promise<void> {
   const t = buat('tirai', gim); buat('ki', t); buat('ka', t); suara.bunyi('kertas'); t.classList.add('tutup'); await tidur(330);
@@ -85,8 +86,12 @@ function kenali(k: string): boolean | 'lewat' {
 }
 /** Permainan berhenti dan lingkaran spidol menunjuk orang yang harus diketuk. */
 function ajarOrang(s: Siapa, teks: string): void {
-  if (tunjuk) return; const a = diskusi!.aktor(s), [x, y] = pg.proyeksi(a.x, a.laku === 'sembunyi' ? -0.1 : 0.75, 0), e = buat('tunjuk-orang', $('papan')); e.innerHTML = L.panah('ketuk'); e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
-  tunjuk = { el: e, p: null, a: 'tanya', orang: s, teks }; kata.ucap('', teks, 'info', true);
+  if (tunjuk) return; const e = buat('tunjuk-orang', $('papan')); e.innerHTML = L.panah('ketuk');
+  tunjuk = { el: e, p: null, a: 'tanya', orang: s, teks }; letakTunjuk(); kata.ucap('', teks, 'info', true);
+}
+/** Dipanggil lagi saat ukuran layar berubah di tengah pelajaran. */
+function letakTunjuk(): void {
+  if (!tunjuk || !diskusi) return; if (tunjuk.p) { tunjuk.el.style.transform = tunjuk.p.el.style.transform; return; } const a = diskusi.aktor(tunjuk.orang!), [x, y] = pg.proyeksi(a.x, a.laku === 'sembunyi' ? -0.1 : 0.75, 0); tunjuk.el.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
 }
 function ajarPapan(id: number): void {
   const p = papan.cari(id); if (!p || tunjuk || p.t.panas > 0) return; const j = p.t.jenis, a = PELAJARAN[j]; if (!a || data.kenal.includes('p-' + j)) return;
@@ -122,11 +127,11 @@ function keHasil(): void {
   const d = diskusi!, h = d.sim.hasil(), l = d.level; let naik = false;
   if (l.no) { naik = h.tepat && l.no < LEVEL.length; if (h.bintang > (data.nilai[l.no] ?? 0) && h.tepat) data.nilai[l.no] = h.bintang; } else if (!data.harian || data.harian.hari !== hari() || data.harian.bintang < h.bintang) data.harian = { hari: hari(), bintang: h.bintang }; simpan();
   const sopan = d.ucapan.filter((x) => x.jenis !== 'catat'), pilihan = (sopan.length ? sopan : d.ucapan), k = pilihan[Math.floor(Math.random() * pilihan.length)]?.teks ?? 'Teman-teman, saya coba buka, ya. Tujuan kita hari ini satu: memutuskan bersama.';
-  kata.bersih(); gim.classList.remove('tutup'); pg.dorong(0, 0, 1); meja.el.classList.add('sembunyi'); meja.jam.classList.add('sembunyi'); tampil('hasil', L.hasil(d.sim, h, k, naik)); suara.suasana(0.4, 0);
+  kata.bersih(); gim.classList.remove('tutup'); pg.dorong(0, 0, 1); meja.el.classList.add('sembunyi'); meja.jam.classList.add('sembunyi'); tampil('hasil', L.hasil(d.sim, h, k, naik ? 'lanjut' : h.tepat && l.no ? 'harian' : 'ulang')); suara.suasana(0.4, 0);
   for (let i = 0; i < h.bintang; i++) setTimeout(() => suara.bunyi('bintang'), 420 + i * 260); setTimeout(() => { suara.bunyi('stempel'); pg.guncang(0.5); }, 1350);
 }
-function jeda(): void { if (nama !== 'diskusi' || !diskusi) return; berhenti = true; papan.aktif = false; layar.querySelector('.jeda')?.remove(); const e = document.createElement('div'); e.className = 'tumpuk'; e.innerHTML = L.jeda(data.suara); layar.append(e); nama = 'jeda'; }
-function teruskan(): void { if (nama !== 'jeda') return; tampil('diskusi', '<button class="jeda" data-aksi="jeda" aria-label="Jeda"></button>'); berhenti = false; papan.aktif = diskusi?.jalan ?? false; }
+function jeda(): void { if (nama !== 'diskusi' || diskusi?.sim.fase !== 'diskusi') return; berhenti = true; papan.aktif = false; layar.querySelector('.jeda')?.remove(); const e = document.createElement('div'); e.className = 'tumpuk'; e.innerHTML = L.jeda(data.suara); layar.append(e); nama = 'jeda'; }
+function teruskan(): void { if (nama !== 'jeda') return; tampil('diskusi', '<button class="jeda" data-aksi="jeda" aria-label="Jeda"></button>'); if (diskusi && !diskusi.jalan) diskusi.mulai(); else papan.aktif = true; } // dijeda sebelum sempat mulai: mulai sekarang
 
 // ---------- sentuhan ----------
 let sibuk = false; const tunggal = async (f: () => Promise<void>) => { if (sibuk) return; sibuk = true; try { await f(); } finally { sibuk = false; } };
@@ -175,5 +180,5 @@ function putar(t: number): void {
 async function mulai(): Promise<void> {
   ukur(); await Promise.all([...['700 20px Spidol', '400 20px Cetak', '700 20px Cetak'].map((f) => document.fonts.load(f)), tata('rapat', SEMUA)]); await keJudul(true); document.body.classList.add('siap'); document.documentElement.dataset.siap = '1'; requestAnimationFrame(putar);
 }
-mulai().catch((e) => { console.error(e); tampil('gagal', '<section class="klip kecil"><header><h2>Pintunya macet</h2></header><p class="soal">Ruang rapat gagal dimuat. Muat ulang halamannya, ya.</p></section>'); });
+mulai().catch((e) => { console.error(e); document.body.classList.add('siap'); tampil('gagal', '<section class="klip kecil"><header><h2>Pintunya macet</h2></header><p class="soal">Ruang rapat gagal dimuat. Muat ulang halamannya, ya.</p></section>'); });
 if (import.meta.env.DEV || location.hash === '#uji') Object.assign(window, { __uji: { uji, pg, papan, meja, kata, benda, suara, data, get diskusi() { return diskusi; }, get layar() { return nama; }, get tunjuk() { return tunjuk && { orang: tunjuk.orang, id: tunjuk.p?.id ?? null }; }, kePembuka: (n: number) => kePembuka(LEVEL[n - 1]), masuk, tampil, muatkan, L, LEVEL, keHasil } });
