@@ -56,7 +56,7 @@ export class Meja {
   tulis(c: Catatan): void {
     const lama = [...this.baris.values()].find((e) => e.dataset.teks === c.teks), b = lama ?? buat(`baris o-${c.siapa}`, this.daftar, c.teks);
     if (lama) { const n = Number(lama.dataset.kali ?? 1) + 1; lama.dataset.kali = String(n); lama.querySelector('b')?.remove(); const k = document.createElement('b'); k.textContent = ` ${n}x`; lama.append(k); } else { b.dataset.id = String(c.id); b.dataset.teks = c.teks; }
-    this.baris.set(c.id, b); b.classList.remove('dua'); b.style.fontSize = ''; const muat = this.daftar.clientWidth / Math.max(1, b.scrollWidth); if (muat < 0.84) b.classList.add('dua'); else if (muat < 1) b.style.fontSize = `${(1.15 * muat).toFixed(3)}rem`;
+    this.baris.set(c.id, b); b.classList.remove('dua'); b.style.fontSize = ''; const muat = this.daftar.clientWidth / Math.max(1, b.scrollWidth); if (muat < 0.84) { b.classList.add('dua'); for (let f = 1.1; f > 0.84 && b.scrollHeight > b.clientHeight + 3; f -= 0.05) b.style.fontSize = `${f.toFixed(2)}rem`; } else if (muat < 1) b.style.fontSize = `${(1.15 * muat).toFixed(3)}rem`;
     b.classList.toggle('basi', c.basi && !c.coret); if (lama) this.daftar.scrollTo({ top: lama.offsetTop - this.daftar.clientHeight / 2, behavior: 'smooth' }); else this.gulung();
   }
   /** Catatan yang papannya masih terbang belum punya baris; ia ditandai saat mendarat di tulis(). */

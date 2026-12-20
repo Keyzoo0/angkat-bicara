@@ -18,8 +18,8 @@ import { Suara } from './suara';
 import type { Aksi, Siapa } from './ucapan';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, gim = $('gim'), layar = $('layar'), KUNCI = 'angkat-bicara-1';
-interface Simpanan { nilai: Record<number, number>; suara: boolean; kenal: string[]; harian: { hari: string; bintang: number } | null }
-function baca(): Simpanan { try { const s = JSON.parse(localStorage.getItem(KUNCI) ?? 'null') as Partial<Simpanan> | null; return { nilai: s?.nilai ?? {}, suara: s?.suara ?? true, kenal: s?.kenal ?? [], harian: s?.harian ?? null }; } catch { return { nilai: {}, suara: true, kenal: [], harian: null }; } }
+interface Simpanan { nilai: Record<number, number>; suara: boolean; kenal: string[]; harian: { hari: string; bintang: number } | null; mutu?: { hari: string; n: number } }
+function baca(): Simpanan { try { const s = JSON.parse(localStorage.getItem(KUNCI) ?? 'null') as Partial<Simpanan> | null; return { nilai: s?.nilai ?? {}, suara: s?.suara ?? true, kenal: s?.kenal ?? [], harian: s?.harian ?? null, mutu: s?.mutu }; } catch { return { nilai: {}, suara: true, kenal: [], harian: null }; } }
 const data = baca(), simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(data)); } catch { /* mode privat */ } };
 
 const pg = new Panggung($('panggung'), $<HTMLCanvasElement>('kanvas')), suara = new Suara(), meja = new Meja(gim, $('atas')), kata = new Kata($('kata')), benda = new Benda($('benda'), pg);
@@ -175,10 +175,11 @@ function putar(t: number): void {
   requestAnimationFrame(putar); const dt = Math.min(0.05, (t - lalu) / 1000 || 0.016), asli = t - lalu; lalu = t; if (document.hidden) return;
   for (let i = 0; i < uji.laju; i++) if (!berhenti && !tunjuk) diskusi?.maju(dt); if (diskusi?.jalan) suara.suasana(Math.min(1, 0.25 + diskusi.sim.catatan.length * 0.12), pg.gerah);
   $('panas').style.opacity = (pg.gerah * 0.75).toFixed(2); if (!berhenti) { pg.maju(dt); benda.maju(dt); papan.maju(dt); if (!tunjuk) kata.maju(dt); }
-  if (asli > 34 && asli < 200) lambat++; else lambat = Math.max(0, lambat - 0.25); if (lambat > 40) { lambat = -200; pg.setTajam(1); } // perangkat kewalahan: turunkan ketajaman
+  if (asli > 34 && asli < 700) lambat++; else if (lambat > 0) lambat = Math.max(0, lambat - 0.25); else if (lambat < 0) lambat++;
+  if (lambat > 36) { lambat = -60; pg.setMutu(pg.mutu + 1); data.mutu = { hari: hari(), n: pg.mutu }; simpan(); } // perangkat kewalahan: gambar lebih ringan, dan hari ini langsung mulai dari situ
 }
 async function mulai(): Promise<void> {
-  ukur(); await Promise.all([...['700 20px Spidol', '400 20px Cetak', '700 20px Cetak'].map((f) => document.fonts.load(f)), tata('rapat', SEMUA)]); await keJudul(true); document.body.classList.add('siap'); document.documentElement.dataset.siap = '1'; requestAnimationFrame(putar);
+  if (data.mutu?.hari === hari()) pg.setMutu(data.mutu.n); ukur(); await Promise.all([...['700 20px Spidol', '400 20px Cetak', '700 20px Cetak'].map((f) => document.fonts.load(f)), tata('rapat', SEMUA)]); await keJudul(true); document.body.classList.add('siap'); document.documentElement.dataset.siap = '1'; requestAnimationFrame(putar);
 }
 mulai().catch((e) => { console.error(e); document.body.classList.add('siap'); tampil('gagal', '<section class="klip kecil"><header><h2>Pintunya macet</h2></header><p class="soal">Ruang rapat gagal dimuat. Muat ulang halamannya, ya.</p></section>'); });
 if (import.meta.env.DEV || location.hash === '#uji') Object.assign(window, { __uji: { uji, pg, papan, meja, kata, benda, suara, data, get diskusi() { return diskusi; }, get layar() { return nama; }, get tunjuk() { return tunjuk && { orang: tunjuk.orang, id: tunjuk.p?.id ?? null }; }, kePembuka: (n: number) => kePembuka(LEVEL[n - 1]), masuk, tampil, muatkan, L, LEVEL, keHasil } });

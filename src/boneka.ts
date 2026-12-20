@@ -167,21 +167,22 @@ export class Boneka {
   private daftar: Tulang[] = [];
   private mat = Array.from({ length: MAKS }, () => new T.Matrix4());
   readonly redup = { value: 1 };
+  private bulu: T.Mesh<T.InstancedBufferGeometry>;
 
-  constructor(m: Model, bulu = true) {
+  constructor(m: Model) {
     ubin ??= ubinFlanel();
     this.K = m.kepala.K; this.nama = m.kepala.nama;
     m.kepala.tulang.forEach(([n, induk, x, y, z], i) => { const t: Tulang = { i, induk, p: new T.Vector3(x, y, z), rx: 0, ry: 0, rz: 0, x: 0, y: 0, z: 0, s: 1, sy: 1, gantung: n.startsWith('tongkat_') }; this.tulang[n] = t; this.daftar.push(t); });
     const uniforms = { ...cahaya, tulang: { value: this.mat }, ayun: { value: this.ayun }, skala: { value: m.kepala.skala }, flanel: { value: ubin }, redup: this.redup };
     const dasar = new T.Mesh(m.dasar, new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms, side: T.DoubleSide }));
     this.grup.add(dasar);
-    if (bulu) {
-      const b = new T.Mesh(m.bulu, new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: { BULU: 1 }, transparent: true, depthWrite: false }));
-      b.renderOrder = 2; this.grup.add(b);
-    }
+    this.bulu = new T.Mesh(m.bulu, new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: { BULU: 1 }, transparent: true, depthWrite: false }));
+    this.bulu.renderOrder = 2; this.grup.add(this.bulu);
     this.grup.traverse((o) => { o.frustumCulled = false; });
     this.hitung();
   }
+  /** Banyak lapis bulu yang digambar (0 sampai LAPIS); makin sedikit makin ringan. */
+  lapis(n: number): void { this.bulu.visible = n > 0; this.bulu.geometry.instanceCount = Math.min(LAPIS, n); }
   /** Matriks tulang: putar di sendi, geser, lalu ikut induknya. */
   hitung(): void {
     for (const t of this.daftar) {

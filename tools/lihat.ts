@@ -8,7 +8,7 @@ const r = new T.WebGLRenderer({ antialias: true }); document.body.append(r.domEl
 r.outputColorSpace = T.LinearSRGBColorSpace; r.setClearColor(parseInt(q.get('latar') ?? '55606b', 16));
 const adegan = new T.Scene(), k = new T.PerspectiveCamera(16, 1, 1, 60);
 const semua = await Promise.all(siapa.map(async (s, i) => {
-  const b = new Boneka(await muatModel(`/boneka/${s}.bin`), angka('bulu', 1) > 0); b.grup.position.x = (i - (siapa.length - 1) / 2) * angka('jarak', 1.6);
+  const b = new Boneka(await muatModel(`/boneka/${s}.bin`)); b.lapis(angka('bulu', 5)); b.grup.position.x = (i - (siapa.length - 1) / 2) * angka('jarak', 1.6);
   b.grup.rotation.y = angka('putar', 0) * Math.PI / 180; adegan.add(b.grup); return b;
 }));
 function ukur() { r.setPixelRatio(angka('dpr', devicePixelRatio)); r.setSize(innerWidth, innerHeight); k.aspect = innerWidth / innerHeight; k.updateProjectionMatrix(); }

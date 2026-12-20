@@ -122,7 +122,7 @@ export function catatan(k: Kasus, p: Isi): string {
   const c = kriteria(k, p.c), n = c.nilai;
   if (p.j === 'angka') return `${k.opsi[p.i]}: ${c.ringkas.replace('#', c.sel(n[p.i]))}`;
   if (p.j === 'paling') return `${k.opsi[ujung(n, p.rendah)]} ${p.rendah ? c.paling.rendah : c.paling.tinggi}`;
-  return `${k.opsi[p.a]} ${n[p.a] < n[p.b] ? c.lebih.rendah : c.lebih.tinggi}`;
+  return `${k.opsi[p.a]} ${n[p.a] < n[p.b] ? c.lebih.rendah : c.lebih.tinggi} dari ${k.opsi[p.b]}`;
 }
 /** Isi yang benar dan tertulis di buku, dipakai untuk memeriksa catatan basi setelah ralat. */
 export function dibenarkan(k: Kasus, p: Isi): Isi {

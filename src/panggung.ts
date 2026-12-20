@@ -28,6 +28,8 @@ const LAMPU: Record<Ruang, [number, number, number][]> = {
   direksi: [[2.0, 1.6, 1.14], [0.2, 0.28, 0.55], [0.7, 0.95, 1.7], [0.34, 0.38, 0.56], [0.22, 0.15, 0.12]],
 };
 export const LANGKAH = 1 / 15;
+/** Tangga mutu [kerapatan piksel, lapis bulu]. Turun setingkat tiap kali perangkat kewalahan. */
+const MUTU: readonly (readonly [number, number])[] = [[1.5, 5], [1.15, 4], [1, 3], [0.8, 0]];
 
 export class Panggung {
   readonly wadah: HTMLElement; readonly aktor: Aktor[] = [];
@@ -36,10 +38,10 @@ export class Panggung {
   private latar: T.Mesh<T.PlaneGeometry, T.RawShaderMaterial>; private meja: T.Mesh<T.PlaneGeometry, T.RawShaderMaterial>;
   private tongkat: T.Mesh[] = []; private bahanKayu: T.RawShaderMaterial; private geoKayu = new T.CylinderGeometry(0.034, 0.038, 1, 7, 1);
   private model = new Map<string, Promise<Model>>(); private foto = new Map<string, Promise<T.Texture>>(); private boneka = new Map<string, Boneka>();
-  private sisa = 0; private _v = new T.Vector3(); private hv = 1; private tajam = 1.5; private lama: number[] = [];
+  private sisa = 0; private _v = new T.Vector3(); private hv = 1; private lama: number[] = []; mutu = 0;
   // kamera: dorongan dan guncangan dengan pegas
   private cam = { x: 0, y: 0, z: 1, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 1, g: 0 };
-  bulu = true; ruang: Ruang = 'rapat'; gerah = 0; waktu = 0;
+  ruang: Ruang = 'rapat'; gerah = 0; waktu = 0;
   /** Lapisan DOM yang ikut bergerak bersama kamera. */
   ikut: HTMLElement[] = [];
 
@@ -72,7 +74,7 @@ export class Panggung {
     for (const x of this.aktor) this.adegan.remove(x.b.grup); for (const t of this.tongkat) this.adegan.remove(t);
     this.aktor.length = 0; this.tongkat.length = 0;
     siapa.forEach((s, i) => {
-      let b = this.boneka.get(s); if (!b) { b = new Boneka(m[i], this.bulu); this.boneka.set(s, b); }
+      let b = this.boneka.get(s); if (!b) { b = new Boneka(m[i]); b.lapis(MUTU[this.mutu][1]); this.boneka.set(s, b); }
       const x = new Aktor(b, s, i, DUDUK[s]); this.aktor.push(x); this.adegan.add(b.grup);
       const t = new T.Mesh(this.geoKayu, this.bahanKayu); t.visible = false; t.frustumCulled = false; this.tongkat.push(t); this.adegan.add(t);
     });
@@ -84,13 +86,13 @@ export class Panggung {
     const w = (this.lebar = Math.max(1, this.wadah.clientWidth)), h = (this.tinggi = Math.max(1, this.wadah.clientHeight)), A = w / h, n = Math.max(4, this.aktor.length);
     const jarak = n >= 6 ? 1.55 : n === 5 ? 1.7 : 1.92, perlu = (n - 1) * jarak + 2.05; // lebar dunia yang harus terlihat
     this.hv = Math.max(n >= 6 ? 1 : n === 5 ? 0.97 : 0.94, perlu / (4.308 * A));
-    this.r.setPixelRatio(Math.min(this.tajam, devicePixelRatio || 1)); this.r.setSize(w, h, false);
+    this.r.setPixelRatio(Math.min(MUTU[this.mutu][0], devicePixelRatio || 1)); this.r.setSize(w, h, false);
     this.k.fov = (2 * Math.atan(TAN * this.hv) * 180) / Math.PI; this.k.aspect = A; this.k.updateProjectionMatrix(); this.k.updateMatrixWorld();
     for (const m of [this.latar, this.meja]) (m.material.uniforms.setengah.value as T.Vector2).set(LEBAR / (this.hv * A), TINGGI / this.hv);
     this.aktor.forEach((a, i) => { a.x = (i - (this.aktor.length - 1) / 2) * jarak; a.jarak = jarak; });
     this.gambar();
   }
-  setTajam(n: number): void { if (n !== this.tajam) { this.tajam = n; this.ukur(); } }
+  setMutu(n: number): void { n = Math.max(0, Math.min(MUTU.length - 1, n)); if (n === this.mutu) return; this.mutu = n; for (const b of this.boneka.values()) b.lapis(MUTU[n][1]); this.ukur(); }
   /** Titik dunia menjadi piksel di dalam wadah panggung. */
   proyeksi(x: number, y: number, z: number): [number, number] { const v = this._v.set(x, y, z).project(this.k); return [((v.x + 1) / 2) * this.lebar, ((1 - v.y) / 2) * this.tinggi]; }
   /** Banyak piksel layar untuk satu satuan dunia di kursi peserta. */

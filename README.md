@@ -51,8 +51,8 @@ Dasar pemilihannya:
 
 Semua tokoh adalah boneka tangan 3D, bukan gambar datar. Bentuknya sengaja tidak simetris: mata berbeda ukuran, jahitan miring, dan rambut dari benang yang dililit satu-satu.
 
-1. Boneka dibentuk dengan numpy di `Program/`, lalu bayangan lekuknya dihitung dengan Blender.
-2. Di browser, boneka digambar langsung dengan Three.js. Bulu flanelnya berupa beberapa lapis kulit tipis, gerakannya 15 gambar per detik seperti stop-motion, dan bandulnya memakai pegas.
+1. Boneka dibentuk dengan numpy di `Program/`, lalu bayangan lekuknya dihitung dengan Blender. Setelah itu `tools/ringan.mjs` membuang separuh segitiga yang tidak terlihat bedanya supaya ringan di HP.
+2. Di browser, boneka digambar langsung dengan Three.js. Bulu flanelnya berupa beberapa lapis kulit tipis, gerakannya 15 gambar per detik seperti stop-motion, dan rambutnya bergoyang tertinggal di belakang kepala.
 3. Ruangan, meja, dan papan karton difoto dengan Blender Cycles dari sudut kamera yang sama persis.
 4. Properti rapat seperti gelas, dus snack, bel, megafon, mobil-mobilan, dan AC dipahat dengan [Sculta](https://github.com/wrong-nebula/sculta), alat 3D open source. Sumbernya di `Program/properti.sculta`.
 
@@ -70,14 +70,14 @@ npm run build      # hasil di folder dist
 
 | Perintah | Guna |
 | --- | --- |
-| `npm test` | Menguji aturan main: 12 kasus, semua kalimat, dan ribuan diskusi simulasi |
+| `npm test` | Menguji aturan main: 12 kasus, semua kalimat, dan sekitar 1.700 diskusi simulasi |
 | `npm run cek:layar` | Membuka semua layar dan mencari teks terpotong atau isi yang keluar kertas |
 | `npm run cek:main` | Pemain otomatis memainkan level lewat sentuhan sungguhan |
 | `npm run cek:suara` | Mengukur keras semua suara tanpa speaker |
 | `npm run ikon` | Mencetak ikon dan gambar pratinjau |
 | `npm run deploy` | Build lalu kirim ke EAS Hosting (perlu `eas login`) |
 
-Untuk mencetak ulang gambar ruangan atau boneka, pasang Python 3.13 dengan `bpy` dan `numpy`, lalu jalankan skrip di `Program/`.
+Untuk mencetak ulang gambar ruangan atau boneka, pasang Python 3.13 dengan `bpy`, `numpy`, dan `Pillow`, lalu jalankan skrip di `Program/`. Hasil `ekspor.py` dilewatkan dulu ke `node tools/ringan.mjs <folder hasil> public/boneka`. Tulisan di papan dan buku memakai huruf yang ditunjuk variabel `HURUF_TEBAL`.
 
 ## Isi folder
 
@@ -94,4 +94,4 @@ Data permainan (bintang dan pilihan suara) hanya disimpan di browser pemain.
 
 ## Kredit
 
-Dibuat dengan Three.js, Vite, TypeScript, Blender, dan Sculta. Huruf Shantell Sans dan Tinos memakai lisensi OFL, salinannya ada di `public/huruf/`.
+Dibuat dengan Three.js, Vite, TypeScript, Blender, Sculta, dan meshoptimizer. Huruf Shantell Sans dan Tinos memakai lisensi OFL, salinannya ada di `public/huruf/`.
