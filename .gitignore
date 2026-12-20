@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.claude/
+.expo/
+.venv/
+_build/
+hasil/
+*.local
+__pycache__/

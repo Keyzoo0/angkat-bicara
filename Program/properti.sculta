@@ -1,0 +1,69 @@
+# Properti rapat yang dipahat dengan Sculta (https://github.com/wrong-nebula/sculta).
+# Author : Zainul - Engineer PT. Elmecon Multikencana
+# Jalankan: node <sculta>/bin/sculta.mjs eval --scene --out model/properti.glb properti.sculta
+# Awalan nama = satu benda (mik_, gelas_, dus_, ...). Satuan bebas, sumbu Z ke atas, tiap benda berdiri di z=0.
+
+# --- mikrofon leher angsa
+mik_alas = cyl(0.42, 0.10, segs=40, z0=0) | bevel(top_rim, 0.03, segs=3) | mat("hitam", color=(0.10,0.10,0.11), roughness=0.55)
+mik_leher = tube(bezier([(0,0,0.08),(0,-0.05,0.9),(0.10,0.02,1.45),(0.42,0.18,1.62)]), r=0.035) | mat("krom", color=(0.62,0.64,0.68), metallic=0.9, roughness=0.3)
+mik_busa = sphere(0.17, segs=24) | scale(1.25,1,1) | rot(0,-18,23) | move(0.56,0.24,1.66) | mat("busa", color=(0.16,0.16,0.18), roughness=1.0)
+mik_cincin = torus(0.125, 0.02, segs=24, rings=8) | rot(0,72,23) | move(0.43,0.185,1.625) | mat("cincin", color=(0.85,0.12,0.10), roughness=0.4)
+mik_tombol = box(0.16,0.10,0.05, at=(0,-0.22,0.115)) | bevel(all, 0.012, segs=2) | mat("merah", color=(0.80,0.12,0.10), roughness=0.5)
+
+# --- air mineral gelas dengan sedotan
+gelas_badan = revolve([(0.0,0.0),(0.24,0.0),(0.265,0.12),(0.255,0.15),(0.275,0.30),(0.265,0.33),(0.30,0.52),(0.335,0.53),(0.335,0.56),(0.29,0.56),(0.23,0.03),(0.0,0.03)], segs=40) | mat("plastik", color=(0.85,0.93,0.98), alpha=0.4, roughness=0.1)
+gelas_air = revolve([(0.0,0.035),(0.225,0.035),(0.278,0.49),(0.0,0.49)], segs=32) | mat("air", color=(0.78,0.90,0.97), roughness=0.05)
+gelas_tutup = cyl(0.325, 0.012, segs=40, z0=0.56) | mat("tutup", color=(0.90,0.95,0.98), alpha=0.6, roughness=0.25)
+gelas_label = cyl(0.20, 0.006, segs=32, z0=0.573) | mat("label", color=(0.15,0.45,0.78), roughness=0.4)
+gelas_sedotan = tube(bezier([(0.03,0.05,0.25),(0.05,0.03,0.7),(0.08,0.0,0.95),(0.20,-0.04,1.02)]), r=0.026) | mat("sedotan", color=(0.93,0.35,0.40), roughness=0.4)
+
+# --- dus snack
+dus_badan = box(1.25,0.95,0.50, z0=0) | bevel(vertical, 0.018) | mat("dus", color=(0.95,0.93,0.86), roughness=0.9)
+dus_tutup = box(1.30,1.00,0.13, z0=0.43) | bevel(all, 0.012) | mat("dus_tutup", color=(0.97,0.95,0.89), roughness=0.9)
+dus_pita = box(0.20,1.006,0.133, z0=0.43) | mat("dus_pita", color=(0.80,0.20,0.16), roughness=0.8)
+dus_label = box(0.62,0.40,0.01, at=(0,0,0.565)) | mat("dus_label", color=(0.98,0.80,0.25), roughness=0.7)
+
+# --- bel meja
+bel_alas = cyl(0.50, 0.09, segs=48, z0=0) | bevel(top_rim, 0.035, segs=3) | mat("bel_alas", color=(0.13,0.12,0.13), roughness=0.4)
+bel_kubah = revolve([(0.0,0.60),(0.10,0.595),(0.25,0.55),(0.36,0.45),(0.43,0.30),(0.455,0.14),(0.47,0.12),(0.47,0.09),(0.43,0.09),(0.41,0.14),(0.39,0.29),(0.32,0.42),(0.22,0.51),(0.09,0.555),(0.0,0.56)], segs=64) | mat("bel_krom", color=(0.92,0.72,0.30), metallic=1.0, roughness=0.18)
+bel_tombol = revolve([(0.0,0.58),(0.035,0.58),(0.035,0.66),(0.10,0.67),(0.125,0.70),(0.11,0.745),(0.0,0.76)], segs=40) | mat("bel_tombol", color=(0.85,0.12,0.10), roughness=0.3)
+
+# --- AC dinding
+ac_badan = box(2.9,0.62,0.86, z0=0) | bevel(all, 0.09, segs=4) | mat("ac", color=(0.93,0.93,0.90), roughness=0.45)
+ac_celah = box(2.5,0.30,0.16, at=(0,-0.20,0.13)) | bevel(all, 0.02) | mat("ac_celah", color=(0.16,0.17,0.19), roughness=0.7)
+ac_sirip = box(2.46,0.20,0.028, at=[(0,-0.28,0.11),(0,-0.27,0.17)], rot=(24,0,0)) | mat("ac_sirip", color=(0.86,0.86,0.84), roughness=0.5)
+ac_garis = box(2.7,0.02,0.018, at=(0,-0.312,0.60)) | mat("ac_garis", color=(0.60,0.62,0.63), roughness=0.5)
+
+# --- dispenser dan galon
+galon_kotak = box(0.95,0.85,2.1, z0=0) | bevel(vertical, 0.10, segs=3) | mat("disp", color=(0.90,0.90,0.88), roughness=0.5)
+galon_muka = box(0.72,0.06,0.62, at=(0,-0.42,1.50)) | bevel(all, 0.02) | mat("disp_muka", color=(0.24,0.26,0.29), roughness=0.5)
+galon_kran = box(0.09,0.16,0.10, at=[(-0.17,-0.50,1.56),(0.17,-0.50,1.56)]) | bevel(all, 0.015) | mat("kran", color=(0.82,0.18,0.16), roughness=0.4)
+galon_botol = revolve([(0.0,2.05),(0.13,2.05),(0.15,2.22),(0.40,2.42),(0.42,2.60),(0.39,2.64),(0.42,2.70),(0.42,2.95),(0.39,2.99),(0.42,3.05),(0.42,3.36),(0.34,3.50),(0.0,3.52)], segs=40) | mat("galon", color=(0.30,0.58,0.86), alpha=0.62, roughness=0.12)
+
+# --- corong TOA
+toa_corong = revolve([(0.0,0.0),(0.12,0.0),(0.15,0.30),(0.24,0.62),(0.44,0.92),(0.74,1.10),(0.78,1.10),(0.78,1.14),(0.72,1.15),(0.40,0.97),(0.19,0.66),(0.10,0.32),(0.0,0.32)], segs=56) | mat("toa", color=(0.82,0.83,0.80), roughness=0.5)
+toa_isi = revolve([(0.0,0.30),(0.07,0.30),(0.10,0.70),(0.17,0.92),(0.12,0.96),(0.0,0.97)], segs=32) | mat("toa_isi", color=(0.70,0.71,0.69), roughness=0.5)
+toa_belakang = cyl(0.20, 0.34, segs=32, z0=-0.32) | bevel(bottom_rim, 0.05, segs=3) | mat("toa_belakang", color=(0.36,0.38,0.40), roughness=0.6)
+
+# --- mobil-mobilan kayu
+def badan(n, c) = extrude2d([(-0.62,0.14),(0.62,0.14),(0.66,0.22),(0.64,0.40),(0.36,0.46),(0.20,0.72),(-0.34,0.72),(-0.46,0.46),(-0.64,0.42),(-0.66,0.22)], -0.27, 0.27) | rot(90,0,0) | bevel(sharp, 0.035, segs=2) | mat(n, color=c, roughness=0.35)
+mobil_badan = badan("mobil_merah", (0.83,0.20,0.16))
+mobil_kaca = box(0.44,0.56,0.17, at=(-0.07,0,0.58)) | bevel(all, 0.02) | mat("mobil_kaca", color=(0.80,0.90,0.94), roughness=0.15)
+mobil_roda = cyl(0.15, 0.10, axis=y, at=[(-0.38,-0.28,0.15),(0.38,-0.28,0.15),(-0.38,0.28,0.15),(0.38,0.28,0.15)]) | bevel(sharp, 0.02) | mat("roda", color=(0.13,0.12,0.12), roughness=0.7)
+mobil_dop = cyl(0.06, 0.02, axis=y, at=[(-0.38,-0.335,0.15),(0.38,-0.335,0.15)]) | mat("dop", color=(0.93,0.78,0.40), roughness=0.4)
+
+# --- stempel kayu
+stempel_gagang = revolve([(0.0,0.16),(0.13,0.16),(0.10,0.30),(0.085,0.46),(0.13,0.60),(0.19,0.74),(0.17,0.90),(0.08,0.98),(0.0,0.99)], segs=40) | mat("kayu_gagang", color=(0.62,0.30,0.14), roughness=0.35)
+stempel_alas = box(0.66,0.40,0.16, z0=0.02) | bevel(all, 0.02, segs=2) | mat("kayu_alas", color=(0.50,0.24,0.11), roughness=0.45)
+stempel_karet = box(0.62,0.36,0.03, z0=0) | mat("karet", color=(0.70,0.12,0.12), roughness=0.9)
+
+# --- piala lomba RT
+piala_alas = box(0.50,0.50,0.30, z0=0) | bevel(all, 0.03, segs=2) | mat("marmer", color=(0.12,0.12,0.14), roughness=0.25)
+piala_cawan = revolve([(0.0,0.30),(0.16,0.30),(0.07,0.40),(0.05,0.62),(0.10,0.70),(0.26,0.86),(0.33,1.12),(0.35,1.34),(0.31,1.34),(0.28,1.12),(0.20,0.90),(0.0,0.82)], segs=48) | mat("emas", color=(0.90,0.66,0.22), metallic=1.0, roughness=0.25)
+piala_kuping = arc_tube(center=(0.31,0,1.10), rx=0.17, rz=0.16, start=-90, end=90, r=0.026) | mirror(x) | mat("emas2", color=(0.90,0.66,0.22), metallic=1.0, roughness=0.25)
+
+# --- kipas dinding
+kipas_rangka = torus(0.70, 0.022, segs=56, rings=8) | rot(90,0,0) | mat("kipas_rangka", color=(0.75,0.77,0.78), metallic=0.6, roughness=0.4)
+kipas_jari = [tube([(0,-0.10,0),(0.35*cos(i*pi/12),-0.13,0.35*sin(i*pi/12)),(0.70*cos(i*pi/12),0,0.70*sin(i*pi/12))], r=0.008) for i in range(24)] | mat("kipas_jari", color=(0.75,0.77,0.78), metallic=0.6, roughness=0.4)
+kipas_baling = [extrude2d([(0.06,-0.04),(0.30,-0.19),(0.58,-0.12),(0.60,0.06),(0.34,0.10),(0.06,0.04)], -0.012, 0.012) | rot(18,0,0) | rot(0,0,i*120) for i in range(3)] | rot(90,0,0) | move(0,0.03,0) | mat("baling", color=(0.28,0.52,0.70), roughness=0.4)
+kipas_tengah = cyl(0.11, 0.24, segs=32, axis=y) | mat("kipas_tengah", color=(0.88,0.88,0.85), roughness=0.4)

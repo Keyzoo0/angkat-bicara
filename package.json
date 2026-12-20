@@ -1,0 +1,28 @@
+{
+  "name": "angkat-bicara",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Game web latihan diskusi kelompok (FGD): panggung boneka tangan, landscape.",
+  "author": "Zainul - Engineer PT. Elmecon Multikencana",
+  "scripts": {
+    "dev": "vite --port 8092 --strictPort",
+    "check": "tsc --noEmit",
+    "test": "node --import ./tests/hooks.mjs --test tests/*.test.ts",
+    "cek:layar": "node tools/layar.mjs hasil 800x360",
+    "cek:main": "node tools/pemain.mjs hasil 800x360x1.5 1,2,3 laju=3",
+    "cek:suara": "node tools/suara.mjs",
+    "ikon": "node tools/ikon.mjs",
+    "build": "tsc --noEmit && vite build",
+    "deploy": "npm run build && eas deploy --prod --non-interactive --export-dir dist"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Angkat Bicara",
+    "slug": "angkat-bicara",
+    "owner": "keyzo",
+    "version": "1.0.0",
+    "platforms": ["web"],
+    "web": { "output": "single", "bundler": "metro" }
+  }
+}
